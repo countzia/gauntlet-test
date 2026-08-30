@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+
+# Testing & Reports
+.pytest_cache/
+.coverage
+htmlcov/
+test_reports/
+reports/
+*.log
+
+# Environment & Config
+.env
+.env.local
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Private Notes (DO NOT PUSH TO GIT)
+*_SECRET_NOTES.md
+private_notes/
+interview_notes/

@@ -1,0 +1,26 @@
+# APISentinel AI - Test Automation Configuration
+# Version: 1.1.0
+
+engine:
+  name: "APISentinel AI"
+  environment: "production"
+  default_base_url: "http://127.0.0.1:8000"
+
+testing_sla:
+  max_latency_ms: 300       # SLA Threshold: Flag warnings if response exceeds 300ms
+  critical_latency_ms: 800  # Critical Latency SLA failure
+  http_timeout_seconds: 5
+  retry_on_failure: 1
+
+generator:
+  enable_security_edge_cases: true
+  enable_boundary_analysis: true
+  enable_type_mismatch_tests: true
+  payload_fuzzing_count: 3
+
+reporting:
+  export_formats:
+    - "html"
+    - "markdown"
+    - "json"
+  output_dir: "./test_reports"

@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  apisentinel:
+    build: .
+    container_name: apisentinel-ai
+    restart: unless-stopped
+    ports:
+      - "8501:8501"
+      - "8000:8000"
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - ./test_reports:/app/test_reports
+    environment:
+      - PYTHONUNBUFFERED=1
+      - APISENTINEL_ENV=production

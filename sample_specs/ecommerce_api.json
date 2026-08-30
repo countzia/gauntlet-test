@@ -1,0 +1,68 @@
+{
+  "api_name": "E-Commerce Checkout & Order Service",
+  "version": "v1",
+  "base_path": "/api/v1/shop",
+  "endpoints": [
+    {
+      "id": "SHOP-01",
+      "path": "/products",
+      "method": "GET",
+      "description": "Fetch catalog products with pagination and category filters",
+      "headers": {
+        "Accept": "application/json"
+      },
+      "parameters": [
+        {
+          "name": "limit",
+          "type": "integer",
+          "required": false,
+          "example": 10,
+          "min": 1,
+          "max": 100
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "required": false,
+          "example": "electronics"
+        }
+      ],
+      "expected_success_status": 200,
+      "expected_error_status": 400
+    },
+    {
+      "id": "SHOP-02",
+      "path": "/orders",
+      "method": "POST",
+      "description": "Create a new purchase order with item quantity validation",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "parameters": [
+        {
+          "name": "product_id",
+          "type": "integer",
+          "required": true,
+          "example": 101,
+          "min": 1
+        },
+        {
+          "name": "quantity",
+          "type": "integer",
+          "required": true,
+          "example": 2,
+          "min": 1,
+          "max": 50
+        },
+        {
+          "name": "customer_id",
+          "type": "string",
+          "required": true,
+          "example": "CUST-998"
+        }
+      ],
+      "expected_success_status": 201,
+      "expected_error_status": 422
+    }
+  ]
+}
