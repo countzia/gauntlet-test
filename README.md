@@ -1,137 +1,169 @@
-# 🧪 Gauntlet Test
-[![Python Version](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://python.org)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Version](https://img.shields.io/badge/version-1.1.0-green.svg)](CHANGELOG.md)
-[![Docker](https://img.shields.io/badge/docker-ready-blue.svg)](Dockerfile)
-[![Test Coverage](https://img.shields.io/badge/tests-passing-brightgreen.svg)](tests/)
+# Gauntlet
 
-> **An Automated API QA Test Automation Suite, Multi-Dimensional Scenario Generator & Regression Engine**  
-> Designed for Software QA Engineers, SDETs, and Automation Testers to eliminate manual test case writing, enforce latency SLAs, and automate API regression testing in CI/CD pipelines.
+Gauntlet is a command-line contract tester for HTTP APIs. It reads an OpenAPI 3.x document, generates a finite set of requests from the documented schemas, calls a live server, and reports where the implementation drifts from the spec.
 
----
+Use it locally or in CI when you want a deterministic answer to: "does this API still match the contract we published?"
 
-## 📑 Overview
+## What it checks
 
-**APISentinel AI** parses REST API Specifications (JSON / OpenAPI) and automatically synthesizes comprehensive test suites covering **Positive (Happy Path)**, **Negative (Schema Validation)**, **Boundary Value Analysis (BVA)**, and **Security Injection Edge-Cases**. It provides high-speed automated test execution, response SLA verification, interactive visual analytics, and HTML/Markdown report generation.
+- **Happy-path requests** built from examples, defaults, and schema constraints
+- **Negative and boundary requests** derived from `required`, `minimum` / `maximum`, `minLength` / `maxLength`, `enum`, `format`, and type
+- **Exact status codes** documented for that operation. A case that expects `422` does not pass on `400` or `401`
+- **Response bodies** validated against the JSON Schema for the returned status
+- **Optional latency SLA**, which can fail the run when you pass `--fail-on-sla`
 
-### 🌟 Core Capabilities
+## What it does not do yet
 
-* **Multi-Dimensional Test Generation:** Automatically generates test vectors across 4 critical QA domains:
-  * **Happy Path (Positive):** Verifies expected 200/201 HTTP responses with valid payloads.
-  * **Negative & Schema:** Validates proper 400/422 handling when mandatory fields are omitted or types mismatch.
-  * **Boundary Value Analysis (BVA):** Evaluates extreme inputs (Min, Max, Min-1, Max+1).
-  * **Security Fuzzing:** Injects SQL syntax (`admin' OR 1=1--`) and XSS script tags to verify secure backend error handling.
-* **Non-Functional SLA Tracking:** Measures per-request latency via high-precision clocks and flags SLA breaches (`> 300ms`).
-* **CI/CD Automation Pipeline CLI:** Headless execution via `cli.py` with exit-code gating (Exit Code 0 for Pass, 1 for Fail).
-* **Embedded Mock Target API:** Includes a built-in FastAPI mock server (`mock_server.py`) for 100% offline self-contained test execution.
-* **Production Reporting:** Exports styled HTML & Markdown QA test execution summaries for stakeholder review.
+- OpenAPI 2.0 / Swagger, GraphQL, or gRPC
+- External `$ref` files or URLs (bundle the spec first)
+- Property-based fuzzing, shrinking, or stateful operation links
+- Automatic login flows. Pass credentials with `--header`
+- Multipart uploads, callbacks, and webhooks
+- Exhaustive `oneOf` / `anyOf` generation. The first concrete branch is used
 
----
+If you need large-scale schema fuzzing, use [Schemathesis](https://schemathesis.readthedocs.io/). Gauntlet is the smaller tool: one deterministic matrix, readable case IDs, and CI reports.
 
-## 🏗️ Architecture
+## Install
 
-```mermaid
-flowchart LR
-    A[API Spec<br/>JSON / OpenAPI] --> B[Test Generator<br/>Positive, BVA, Negative, Security]
-    B --> C[HTTP Runner Engine<br/>Requests & Monotonic Latency]
-    C --> D[Assertion Engine<br/>Status Code, Body, SLA]
-    D --> E[Interactive Dashboard<br/>Streamlit UI]
-    D --> F[CI/CD CLI Pipeline<br/>HTML / JSON Report]
-```
-
----
-
-## 🚀 Quick Start
-
-### Option A: Local Installation
+Python 3.10 or newer:
 
 ```bash
-# 1. Clone repository
-git clone https://github.com/your-org/apisentinel-ai.git
-cd apisentinel-ai
-
-# 2. Install dependencies
-pip install -r requirements.txt
-
-# 3. Start Mock API Server (in background or separate terminal)
-python mock_server.py
-
-# 4. Launch QA Management Dashboard
-streamlit run app.py
+git clone https://github.com/countzia/gauntlet-test.git
+cd gauntlet-test
+python -m venv .venv
+source .venv/bin/activate
+pip install -e .
 ```
 
-Access the dashboard at `http://localhost:8501`.
-
----
-
-### Option B: Docker Deployment
+For the demo API and the project's own tests:
 
 ```bash
-docker-compose up -d --build
+pip install -e ".[dev]"
 ```
 
----
+## Quickstart
 
-## 💻 CLI Usage for CI/CD Pipelines
-
-APISentinel can be integrated directly into GitHub Actions or GitLab CI to gate merge requests:
+Start the demo API in one terminal:
 
 ```bash
-# Run automated test suite against Auth API and export HTML report
-python cli.py --spec sample_specs/auth_api.json --url http://127.0.0.1:8000 --report reports/auth_run.html
-
-# Test E-Commerce API with custom SLA threshold (200ms)
-python cli.py --spec sample_specs/ecommerce_api.json --sla 200
-
-# Output JSON summary to stdout
-python cli.py --spec sample_specs/auth_api.json --json
+python -m examples.demo_api --mode compliant
 ```
 
-### CLI Arguments:
-
-| Flag | Argument | Description | Default |
-| :--- | :--- | :--- | :--- |
-| `-s`, `--spec` | `<filepath>` | **Required.** Path to JSON API Specification | None |
-| `-u`, `--url` | `<url>` | Target API Base URL | `http://127.0.0.1:8000` |
-| `-o`, `--report` | `<filepath>` | Export destination for HTML test report | None |
-| `--sla` | `<integer>` | Latency warning threshold in milliseconds | `300` |
-| `--json` | Flag | Output test summary as JSON payload | False |
-
----
-
-## ⚙️ Configuration (`config.yaml`)
-
-```yaml
-testing_sla:
-  max_latency_ms: 300
-  critical_latency_ms: 800
-  http_timeout_seconds: 5
-
-generator:
-  enable_security_edge_cases: true
-  enable_boundary_analysis: true
-  enable_type_mismatch_tests: true
-```
-
----
-
-## 🧪 Automated Testing
-
-Verify the test generator and assertion engine:
+In another terminal, list the generated cases and run them:
 
 ```bash
-pytest tests/
+gauntlet list --spec examples/demo_api/openapi.yaml
+gauntlet run --spec examples/demo_api/openapi.yaml --base-url http://127.0.0.1:8000
 ```
 
----
+The compliant demo should pass. Restart the demo in violating mode to see drift get caught:
 
-## 📖 Documentation & Methodology
+```bash
+python -m examples.demo_api --mode violating --port 8001
+gauntlet run --spec examples/demo_api/openapi.yaml --base-url http://127.0.0.1:8001
+```
 
-* [QA Testing Methodology & Test Design Techniques](docs/QA_METHODOLOGY.md)
-* [Version Changelog](CHANGELOG.md)
+## Example output
 
----
+Compliant demo:
 
-## 📄 License
+```text
+gauntlet 0.1.0
+spec: Gauntlet Demo Items API (examples/demo_api/openapi.yaml)
+target: http://127.0.0.1:8000
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+  PASS  getHealth::happy  GET /health  -> 200  3.3ms
+  PASS  createItem::missing-body-name  POST /items  -> 422  0.8ms
+  PASS  getItem::happy  GET /items/{item_id}  -> 200  1.0ms
+
+26/26 passed, 0 failed, 0 SLA breach(es), avg 1.0ms
+```
+
+Violating demo (excerpt):
+
+```text
+  FAIL  listItems::happy  GET /items  -> 200  2.0ms
+        Happy path GET /items
+        - response schema: <root>: 'total' is a required property
+  FAIL  createItem::missing-body-name  POST /items  -> 201  0.7ms
+        Missing required body field 'name'
+        - expected status 422, got 201
+  FAIL  getItem::happy  GET /items/{item_id}  -> 200  0.9ms
+        Happy path GET /items/{item_id}
+        - response schema: price: '12.5' is not of type 'number'
+
+2/26 passed, 24 failed, 0 SLA breach(es), avg 0.9ms
+```
+
+## CLI
+
+```text
+gauntlet list --spec OPENAPI
+gauntlet run --spec OPENAPI --base-url URL [options]
+```
+
+| Option | Purpose |
+| --- | --- |
+| `--header NAME:VALUE` | Extra request header. Repeatable. Put API keys here, not in the URL |
+| `--timeout SECONDS` | Per-request timeout. Default `10` |
+| `--sla-ms N` | Record a breach when a response is slower than `N` ms |
+| `--fail-on-sla` | Treat SLA breaches as failures. Requires `--sla-ms` |
+| `--skip-negative` | Run happy-path and valid boundary cases only |
+| `--json PATH` | Write a JSON report |
+| `--junit PATH` | Write JUnit XML for CI |
+| `--markdown PATH` | Write a Markdown summary, suitable for a pull request comment |
+| `--verbose` | Print every case title |
+
+Exit codes:
+
+| Code | Meaning |
+| --- | --- |
+| `0` | All cases passed |
+| `1` | One or more contract failures, or SLA failures when `--fail-on-sla` is set |
+| `2` | Usage error or invalid spec |
+| `3` | Target API unreachable |
+
+Happy-path cases need example values that exist on the target. Path parameters should include an `example` that the live API can serve.
+
+## CI
+
+This repository runs `ruff`, `mypy`, and `pytest` in GitHub Actions. A second workflow shows how another project can start its API and gate on `gauntlet run`. See [`.github/workflows/example-contract.yml`](.github/workflows/example-contract.yml).
+
+## Docker
+
+```bash
+docker build -t gauntlet .
+docker run --rm gauntlet --help
+docker run --rm --network host \
+  -v "$PWD/examples/demo_api/openapi.yaml:/spec/openapi.yaml:ro" \
+  gauntlet run --spec /spec/openapi.yaml --base-url http://127.0.0.1:8000
+```
+
+The image runs as a non-root user.
+
+## Comparison with Schemathesis
+
+| | Gauntlet | Schemathesis |
+| --- | --- | --- |
+| Input | Local OpenAPI 3.x file | OpenAPI / GraphQL, files or URLs |
+| Strategy | Finite deterministic cases from schema constraints | Property-based generation, coverage, and fuzzing |
+| Status assertions | Exact codes documented for that case | Configurable conformance checks |
+| Output | Terminal, JSON, JUnit XML, Markdown | CLI report, JUnit, and related tooling |
+| Best fit | Small teams that want a readable CI gate | Broader robustness testing and bug hunting |
+
+Gauntlet is not a replacement for Schemathesis. It is a smaller, example-driven contract check.
+
+## Development
+
+```bash
+pip install -e ".[dev]"
+ruff check src tests examples
+mypy src/gauntlet
+pytest
+```
+
+Design notes: [docs/architecture.md](docs/architecture.md)
+
+## License
+
+MIT. See [LICENSE](LICENSE).
