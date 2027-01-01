@@ -1,0 +1,48 @@
+# Sample workflow for a repository that already has an OpenAPI spec and a
+# startable API. Copy it into that repository and adjust the install, start,
+# and spec paths.
+name: API contract
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  gauntlet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install API and Gauntlet
+        run: |
+          # In another repository, replace this with that project's install
+          # command and `pip install gauntlet` (or a git URL) once published.
+          pip install -e ".[demo]"
+
+      - name: Start API
+        run: |
+          python -m examples.demo_api --mode compliant --port 8000 &
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:8000/health && break
+            sleep 1
+          done
+
+      - name: Run contract tests
+        run: |
+          gauntlet run \
+            --spec examples/demo_api/openapi.yaml \
+            --base-url http://127.0.0.1:8000 \
+            --junit gauntlet-report.xml \
+            --markdown gauntlet-report.md
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gauntlet-report
+          path: |
+            gauntlet-report.xml
+            gauntlet-report.md

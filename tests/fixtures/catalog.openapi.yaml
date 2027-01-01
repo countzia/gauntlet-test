@@ -1,0 +1,111 @@
+openapi: 3.0.3
+info:
+  title: Fixture Catalog
+  version: 0.0.1
+servers:
+  - url: http://127.0.0.1:9
+paths:
+  /widgets/{widget_id}:
+    parameters:
+      - $ref: "#/components/parameters/WidgetId"
+    get:
+      operationId: getWidget
+      responses:
+        "200":
+          description: A widget
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Widget"
+        "404":
+          description: Missing
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          description: Invalid id
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /widgets:
+    post:
+      operationId: createWidget
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewWidget"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Widget"
+        "422":
+          description: Invalid body
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+components:
+  parameters:
+    WidgetId:
+      name: widget_id
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+        example: 7
+  schemas:
+    NewWidget:
+      type: object
+      additionalProperties: false
+      required: [name, quantity, sku, contact]
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 16
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 5
+        sku:
+          type: string
+          enum: [alpha, beta]
+        contact:
+          type: string
+          format: email
+    Widget:
+      type: object
+      additionalProperties: false
+      required: [id, name, quantity, sku]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        quantity:
+          type: integer
+        sku:
+          type: string
+          enum: [alpha, beta]
+    Error:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+        message:
+          type: string

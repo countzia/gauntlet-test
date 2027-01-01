@@ -7,6 +7,11 @@ __pycache__/
 env/
 venv/
 .venv/
+*.egg-info/
+dist/
+build/
+.mypy_cache/
+.ruff_cache/
 
 # Testing & Reports
 .pytest_cache/
@@ -15,6 +20,9 @@ htmlcov/
 test_reports/
 reports/
 *.log
+gauntlet-report.json
+gauntlet-report.xml
+gauntlet-report.md
 
 # Environment & Config
 .env
@@ -25,8 +33,3 @@ reports/
 .idea/
 .DS_Store
 Thumbs.db
-
-# Private Notes (DO NOT PUSH TO GIT)
-*_SECRET_NOTES.md
-private_notes/
-interview_notes/
