@@ -128,7 +128,7 @@ Happy-path cases need example values that exist on the target. Path parameters s
 ## CI
 
 This repository runs `ruff`, `mypy`, and `pytest` in GitHub Actions. A second workflow shows how another project can start its API and gate on `gauntlet run`. See [`.github/workflows/example-contract.yml`](.github/workflows/example-contract.yml).
-
+ 
 ## Docker
 
 ```bash
