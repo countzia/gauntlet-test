@@ -1,0 +1,12 @@
+{
+  "api_name": "Legacy custom format",
+  "base_path": "/api/v1",
+  "endpoints": [
+    {
+      "id": "AUTH-01",
+      "path": "/login",
+      "method": "POST",
+      "parameters": []
+    }
+  ]
+}
