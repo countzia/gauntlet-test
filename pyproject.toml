@@ -1,0 +1,82 @@
+[build-system]
+requires = ["setuptools==84.2.1", "wheel==0.48.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gauntlet"
+version = "0.1.0"
+description = "OpenAPI 3 contract-testing CLI for local runs and CI"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Gauntlet contributors" }]
+keywords = ["openapi", "contract-testing", "cli", "ci"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Software Development :: Testing",
+]
+dependencies = [
+  "httpx==0.28.1",
+  "jsonschema==4.26.0",
+  "PyYAML==6.0.2",
+]
+
+[project.optional-dependencies]
+demo = [
+  "fastapi==0.115.14",
+  "uvicorn==0.34.3",
+]
+dev = [
+  "fastapi==0.115.14",
+  "uvicorn==0.34.3",
+  "pytest==8.4.2",
+  "ruff==0.14.10",
+  "mypy==1.19.1",
+  "types-PyYAML==6.0.12.20250915",
+]
+
+[project.scripts]
+gauntlet = "gauntlet.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/countzia/gauntlet-test"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+gauntlet = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+pythonpath = ["src", "."]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+src = ["src", "tests", "examples"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+packages = ["gauntlet"]
+mypy_path = "src"
+warn_unused_ignores = true
+
+[tool.mypy-yaml]
+ignore_missing_imports = false
+
+[[tool.mypy.overrides]]
+module = ["jsonschema", "jsonschema.*"]
+ignore_missing_imports = true
